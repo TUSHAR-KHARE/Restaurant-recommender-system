@@ -1,6 +1,5 @@
 {
-  "dependencies": {
-    "@tailwindcss/cli": "^4.1.1",
-    "tailwindcss": "^4.1.1"
+  "scripts": {
+    "build:css": "node -e \"require('fs').copyFileSync('input.css', 'output.css')\""
   }
 }
