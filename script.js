@@ -199,7 +199,7 @@ function render(data) {
             `Estimated cost for two: unavailable${row.cost_status === 'conflicting' ? ' (conflicting records)' : ''}`);
     }
     if (data.restaurants.length) addText(cards.parentElement, 'p', 'Price figures use the original listing units; currency is not verified.', 'price-note');
-    message(data.restaurants.length ? `${data.restaurants.length} matching restaurant${data.restaurants.length === 1 ? '' : 's'} found.` :
+    message(data.restaurants.length ? `Showing ${data.restaurants.length} of ${data.total_matches} matching restaurant${data.total_matches === 1 ? '' : 's'}.` :
         'No eligible restaurants match these selections. Try another cuisine, locality or minimum rating.', data.restaurants.length ? 'success' : 'empty');
 }
 form.addEventListener('submit', async e => {

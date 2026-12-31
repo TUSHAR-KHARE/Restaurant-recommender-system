@@ -1,6 +1,7 @@
 import logging
 from functools import wraps
 from pathlib import Path
+from urllib.parse import unquote
 
 from flask import Flask, abort, jsonify, render_template, request, send_from_directory
 from werkzeug.exceptions import BadRequest, HTTPException, RequestEntityTooLarge
@@ -99,6 +100,8 @@ PUBLIC_IMAGES = frozenset({'About-generated.jpg', 'BG 4-generated.jpg', 'favicon
 
 @app.route('/Image/<path:filename>')
 def image(filename):
+    # Some WSGI adapters preserve URL escapes in PATH_INFO; retain the exact allowlist.
+    filename = unquote(filename)
     if filename not in PUBLIC_IMAGES:
         abort(404)
     return send_from_directory(BASE_PATH / 'Image', filename)
