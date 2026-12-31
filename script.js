@@ -1,63 +1,40 @@
-// Navigation menu toggle
-const navSec = document.getElementById("nav-section");
-
+// Same-origin canonical API. Dataset strings are rendered only with textContent.
+const navSec = document.getElementById('nav-section');
+const navigation = document.querySelector('nav');
+const navigationToggles = document.querySelectorAll('[aria-controls="nav-section"]');
 function handleMenu() {
-    navSec.classList.toggle('hidden');
+    const open = navSec.classList.contains('hidden');
+    navSec.classList.toggle('hidden', !open);
+    navigationToggles.forEach(b => b.setAttribute('aria-expanded', String(open)));
+    if (open) navSec.querySelector('button').focus();
 }
-
-// Add scroll effect to navbar
-window.addEventListener('scroll', function() {
-    const navbar = document.querySelector('nav');
-    if (window.scrollY > 50) {
-        navbar.classList.add('bg-white');
-        navbar.classList.add('shadow-lg');
-    } else {
-        navbar.classList.remove('shadow-lg');
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !navSec.classList.contains('hidden')) {
+        handleMenu();
+        navigation.querySelector(':scope > button').focus();
     }
 });
+document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click', () => {
+    navSec.classList.add('hidden');
+    navigationToggles.forEach(b => b.setAttribute('aria-expanded', 'false'));
+}));
 
-// Smooth scrolling for navigation links
-document.addEventListener('DOMContentLoaded', function() {
-    // Get all navigation links that point to anchors
-    const navLinks = document.querySelectorAll('a[href^="#"]');
-
-    // Add click event listener to each link
-    navLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            // Only process links that point to an anchor on the page
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-
-            const targetElement = document.querySelector(targetId);
-            if (targetElement) {
-                e.preventDefault();
-
-                // Close mobile menu if it's open
-                if (!navSec.classList.contains('hidden')) {
-                    navSec.classList.add('hidden');
-                }
-
-                // Smooth scroll to the target element
-                targetElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
+// The last section above the fixed navbar is the current section, including near
+// the page bottom where a tall section may never intersect a narrow viewport band.
+const sectionLinks = [...document.querySelectorAll('nav a[href^="#"]')];
+const sections = [...document.querySelectorAll('main > section[id]')];
+function updateActiveSection() {
+    const boundary = navigation.offsetHeight + 24;
+    const atPageEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
+    const current = atPageEnd ? sections.at(-1) : sections.filter(section => section.getBoundingClientRect().top <= boundary).at(-1) || sections[0];
+    sectionLinks.forEach(link => {
+        if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
     });
-});
-
-
-const UNAVAILABLE_MESSAGE = 'The recommendation service is temporarily unavailable. Please try again.';
-const NO_MATCH_MESSAGE = 'No restaurants in our dataset match your selected locality and cuisine. Try changing your preferences.';
-const ERROR_MESSAGE = 'An unexpected error occurred. Please try again.';
-
-function clearResults() {
-    for (const id of ['prediction-rating', 'restaurants-list', 'suggestions']) {
-        document.getElementById(id).replaceChildren();
-    }
-    document.getElementById('output').classList.remove('show');
 }
+window.addEventListener('scroll', updateActiveSection, {passive:true});
+window.addEventListener('resize', updateActiveSection);
+updateActiveSection();
 
 function addText(parent, tag, text, className = '') {
     const element = document.createElement(tag);
@@ -67,223 +44,240 @@ function addText(parent, tag, text, className = '') {
     return element;
 }
 
-function displayResults(data) {
-    clearResults();
-    const output = document.getElementById('output');
-    const ratingDiv = document.getElementById('prediction-rating');
-    const restaurantsDiv = document.getElementById('restaurants-list');
-    const suggestions = document.getElementById('suggestions');
-    output.classList.add('show');
-    output.dataset.state = data.status;
-    if (data.status === 'success') {
-        addText(ratingDiv, 'div', `Model-predicted rating: ${data.predicted_rating}`, 'text-xl font-bold');
-        // Preserve the existing one-card presentation of the highest stored rating.
-        const restaurant = data.restaurants.reduce((best, row) => row.rating > best.rating ? row : best);
-        addText(restaurantsDiv, 'h3', `Highest Rated ${data.cuisine} Restaurant in ${data.locality}`, 'text-center text-sm font-bold mb-1');
-        const cards = addText(restaurantsDiv, 'div', '', 'grid grid-cols-1 gap-1 mt-1');
-        const card = addText(cards, 'div', '', 'bg-gray-800 p-2 rounded-md');
-        const nameRating = addText(card, 'div', '', 'flex justify-between items-center');
-        addText(nameRating, 'h4', restaurant.name, 'text-sm font-bold text-white');
-        addText(nameRating, 'span', `Recorded rating: ★ ${restaurant.rating}`, 'bg-green-600 text-white px-1 py-0.5 rounded text-xs');
-        addText(card, 'p', `Locality: ${restaurant.locality.trim()}`, 'text-gray-300 text-xs mt-0.5');
-    } else if (data.status === 'no_matches') {
-        addText(suggestions, 'p', NO_MATCH_MESSAGE, 'text-center');
-    } else if (data.status === 'unavailable') {
-        addText(suggestions, 'p', UNAVAILABLE_MESSAGE, 'text-center');
-    } else if (data.status === 'cuisine_not_found') {
-        addText(suggestions, 'p', 'Choose complete cuisine names listed in our dataset.', 'text-center');
-        const locality = typeof data.locality === 'string' ? data.locality.trim() : '';
-        addText(suggestions, 'p', locality ? `Available cuisines in ${locality}:` : 'Available cuisines:', 'text-center mt-2');
-        const list = addText(suggestions, 'ul', '', 'list-disc pl-5 mt-1');
-        // Preserve the original bounded suggestions display within the existing panel.
-        for (const cuisine of Array.isArray(data.available_cuisines) ? data.available_cuisines.slice(0, 15) : []) {
-            if (typeof cuisine === 'string') addText(list, 'li', cuisine);
-        }
-    } else if (data.status === 'locality_not_found') {
-        addText(suggestions, 'p', 'Choose a locality listed in our dataset.', 'text-center');
-    } else {
-        addText(suggestions, 'p', data.validationMessage || ERROR_MESSAGE, 'text-center text-red-500');
+// Editable ARIA combobox: search filters option labels only; submitted values must
+// be selected exact catalog values, never the user's arbitrary search substring.
+class SearchSelect {
+    constructor(id, onChange) {
+        this.input = document.getElementById(id);
+        this.list = document.getElementById(id + '-options');
+        this.items = []; this.filtered = []; this.value = null; this.active = -1;
+        this.onChange = onChange;
+        this.input.addEventListener('focus', () => this.show());
+        this.input.addEventListener('click', () => { if (this.list.hidden) this.show(); });
+        this.input.addEventListener('input', () => {
+            this.value = null; this.input.removeAttribute('aria-invalid');
+            this.onChange(); this.show();
+        });
+        this.input.addEventListener('keydown', e => {
+            if (['ArrowDown','ArrowUp','Enter','Escape'].includes(e.key)) {
+                if (e.key === 'Enter' && this.list.hidden) return;
+                e.preventDefault();
+                if (e.key === 'Escape') { this.close(); return; }
+                if (e.key === 'Enter') { if (this.active >= 0) this.choose(this.filtered[this.active]); return; }
+                if (this.list.hidden) this.show();
+                this.active = Math.max(0, Math.min(this.filtered.length - 1, this.active + (e.key === 'ArrowDown' ? 1 : -1)));
+                this.highlight();
+            }
+        });
+        this.input.addEventListener('blur', () => this.close());
+        this.list.addEventListener('pointerdown', e => {
+            const option = e.target.closest('[role=option]');
+            if (option) { e.preventDefault(); this.choose(this.filtered[Number(option.dataset.index)]); }
+        });
+    }
+    setItems(items) {
+        this.items = items; this.value = null; this.input.value = ''; this.close();
+        this.input.disabled = false;
+    }
+    clear(disabled = false) {
+        this.value = null; this.items = []; this.input.value = ''; this.input.disabled = disabled; this.close();
+    }
+    show() {
+        if (this.input.disabled) return;
+        const query = this.value ? '' : this.input.value.trim().toLocaleLowerCase();
+        this.filtered = this.items.filter(x => x.label.toLocaleLowerCase().includes(query));
+        this.list.replaceChildren(); this.active = -1;
+        this.filtered.forEach((item, i) => {
+            const li = addText(this.list, 'li', item.label);
+            li.id = this.input.id + '-option-' + i; li.setAttribute('role', 'option');
+            li.setAttribute('aria-selected', 'false'); li.dataset.index = String(i);
+        });
+        if (!this.filtered.length) addText(this.list, 'li', 'No matching options', 'empty-option');
+        this.list.hidden = false; this.input.setAttribute('aria-expanded', 'true');
+        this.input.removeAttribute('aria-activedescendant');
+    }
+    highlight() {
+        const options = [...this.list.querySelectorAll('[role=option]')];
+        options.forEach((li, i) => li.setAttribute('aria-selected', String(i === this.active)));
+        const li = options[this.active];
+        if (li) { this.input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({block:'nearest'}); }
+    }
+    choose(item) {
+        if (!item) return;
+        this.value = item.value; this.input.value = item.label;
+        this.input.removeAttribute('aria-invalid'); this.close(); this.onChange();
+    }
+    close() {
+        this.list.hidden = true; this.input.setAttribute('aria-expanded', 'false');
+        this.input.removeAttribute('aria-activedescendant');
     }
 }
 
-function validSuccess(data) {
-    return data.status === 'success' && data.code === 'OK' && data.model_used === true &&
-        typeof data.locality === 'string' && typeof data.cuisine === 'string' &&
-        Number.isFinite(data.predicted_rating) && data.predicted_rating >= 1 && data.predicted_rating <= 5 &&
-        Array.isArray(data.restaurants) && data.restaurants.length > 0 && data.restaurants.every(row =>
-            row && typeof row.name === 'string' && row.name.trim() &&
-            typeof row.locality === 'string' && typeof row.cuisine === 'string' &&
+const form = document.getElementById('recommendation-form');
+const button = document.getElementById('recommend-btn');
+const statusLine = document.getElementById('recommendation-status');
+const results = document.getElementById('results');
+const cards = document.getElementById('restaurant-cards');
+const retry = document.getElementById('retry-options');
+const minimum = document.getElementById('min-rating');
+let requestVersion = 0, requestController = null, optionsVersion = 0, optionsController = null, busy = false;
+function message(text, state = 'initial') { statusLine.textContent = text; statusLine.dataset.state = state; }
+function setBusy(value) {
+    busy = value; form.setAttribute('aria-busy', String(value)); button.disabled = value || locality.input.disabled;
+    button.textContent = value ? 'Finding restaurants…' : 'Recommend Restaurants';
+}
+function invalidate() {
+    requestVersion++; requestController?.abort(); requestController = null;
+    results.hidden = true; cards.replaceChildren(); results.querySelectorAll('.price-note').forEach(x => x.remove()); setBusy(false);
+    message('');
+}
+const cuisine = new SearchSelect('cuisine', invalidate);
+const locality = new SearchSelect('locality', () => {
+    invalidate(); cuisine.clear(true);
+    cuisine.input.placeholder = 'Choose a locality first';
+    loadOptions(locality.value);
+});
+minimum.addEventListener('change', invalidate);
+
+function validOptions(data) {
+    return data && data.status === 'success' && data.code === 'OK' && data.data_version === 'restaurants_v1' &&
+        Array.isArray(data.localities) && data.localities.length > 0 && data.localities.every(x => typeof x === 'string' && x.trim()) &&
+        new Set(data.localities).size === data.localities.length && Array.isArray(data.cuisines) &&
+        data.cuisines.every(x => x && typeof x.value === 'string' && x.value.trim() && typeof x.label === 'string' && x.label.trim()) &&
+        new Set(data.cuisines.map(x => x.value)).size === data.cuisines.length;
+}
+async function loadOptions(selected = null, initial = false) {
+    const version = ++optionsVersion; optionsController?.abort();
+    if (!initial && !selected) { retry.hidden = true; return; }
+    const controller = new AbortController(); optionsController = controller;
+    const timer = setTimeout(() => controller.abort(), 10000);
+    retry.hidden = true;
+    message(initial ? 'Loading locality and cuisine options…' : 'Loading cuisines for your locality…', 'loading');
+    try {
+        const response = await fetch('/recommendation-options' + (selected ? '?locality=' + encodeURIComponent(selected) : ''), {signal:controller.signal});
+        if (!response.ok) throw new Error('options');
+        const data = await response.json();
+        if (version !== optionsVersion) return;
+        if (!validOptions(data) || data.locality !== selected) throw new Error('options');
+        if (initial) locality.setItems(data.localities.map(x => ({value:x,label:x})));
+        else { cuisine.setItems(data.cuisines); cuisine.input.placeholder = 'Search individual cuisines'; }
+        setBusy(false); message('');
+    } catch (_) {
+        if (version !== optionsVersion) return;
+        retry.hidden = false; message(location.protocol === 'file:' ? 'Open this website through the Flask server, not directly as a file.' : 'Could not load options. Check that the Flask server is running, then retry.', 'error');
+    } finally { clearTimeout(timer); }
+}
+retry.addEventListener('click', () => loadOptions(locality.value, locality.items.length === 0));
+
+function validResponse(data, selection) {
+    if (!data || data.status !== 'success' || !['OK','NO_MATCHES'].includes(data.code) || data.method !== 'observed_rating' ||
+        data.data_version !== 'restaurants_v1' || data.historical_data !== true || typeof data.disclosure !== 'string' ||
+        !data.selection || data.selection.locality !== selection.locality || data.selection.cuisine !== selection.cuisine || data.selection.min_rating !== selection.min_rating ||
+        !Number.isInteger(data.total_matches) || data.total_matches < 0 || !Array.isArray(data.restaurants) ||
+        data.restaurants.length !== Math.min(3, data.total_matches) || (data.code === 'NO_MATCHES') !== (data.restaurants.length === 0)) return false;
+    const ids = new Set();
+    return data.restaurants.every(row => {
+        if (!row || typeof row.candidate_entity_id !== 'string' || !/^ent_[a-f0-9]{64}$/.test(row.candidate_entity_id) || ids.has(row.candidate_entity_id)) return false;
+        ids.add(row.candidate_entity_id);
+        return typeof row.name === 'string' && row.name.trim() && row.locality === selection.locality &&
+            Array.isArray(row.cuisines) && row.cuisines.length > 0 && row.cuisines.every(x => typeof x === 'string' && x.trim()) &&
             Number.isFinite(row.rating) && row.rating >= 0 && row.rating <= 5 &&
-            Number.isFinite(row.cost_for_two) && row.cost_for_two >= 0);
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('prediction-form');
-    if (!form) return;
-    form.addEventListener('invalid', function () {
-        displayResults({status: 'error', validationMessage: 'Please enter both locality and cuisine.'});
-    }, true);
-    form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        const button = document.getElementById('predict-btn');
-        if (button.disabled) return;
-        clearResults();
-        const locality = document.getElementById('locality').value.trim();
-        const cuisine = document.getElementById('cuisine').value.trim();
-        if (!locality || !cuisine) {
-            displayResults({status: 'error', validationMessage: 'Please enter both locality and cuisine.'});
-            return;
-        }
-        const spinner = document.getElementById('loading-spinner');
-        button.disabled = true;
-        spinner.classList.remove('hidden');
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-        try {
-            const response = await fetch('/predict', {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({locality, cuisine}), signal: controller.signal
-            });
-            if (response.status === 503) {
-                displayResults({status: 'unavailable'});
-                return;
-            }
-            if (response.status >= 500) throw new Error('server');
-            const data = await response.json();
-            if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('response');
-            if (response.status === 400) {
-                if (['locality_not_found', 'cuisine_not_found'].includes(data.status)) displayResults(data);
-                else displayResults({status: 'error', validationMessage: 'Please check your locality and cuisine inputs.'});
-            } else if (response.ok && validSuccess(data)) {
-                displayResults(data);
-            } else if (response.ok && data.status === 'no_matches' && data.code === 'NO_MATCHES' &&
-                       Array.isArray(data.restaurants) && data.restaurants.length === 0) {
-                displayResults(data);
-            } else {
-                throw new Error('response');
-            }
-        } catch (error) {
-            displayResults({status: error.name === 'AbortError' || error instanceof TypeError ? 'unavailable' : 'error'});
-        } finally {
-            clearTimeout(timeoutId);
-            spinner.classList.add('hidden');
-            button.disabled = false; // Existing Predict button retries, with no failure cache.
-        }
+            ['eligible','invalid_or_missing','conflicting'].includes(row.cost_status) &&
+            (row.cost_status === 'eligible' ? Number.isFinite(row.estimated_cost_for_two) && row.estimated_cost_for_two > 0 : row.estimated_cost_for_two === null);
     });
-});
-
-// Optional feedback SDK must never prevent core handler registration above.
-let emailReady = false;
-try {
-    if (window.emailjs && typeof window.emailjs.init === 'function') {
-        window.emailjs.init('LBGotSW3D8VaOMttF');
-        emailReady = true;
-    }
-} catch (_) {
-    console.warn('Feedback service is unavailable.');
 }
-
-// Phone Number Validation
-const phoneInput = document.getElementById('phone');
-
-phoneInput.addEventListener('input', function () {
-    this.value = this.value.replace(/[^0-9]/g, ''); // Allow only numbers
-
-    if (this.value.length > 10) {
-        this.value = this.value.slice(0, 10); // Limit to 10 digits
+function render(data) {
+    results.hidden = false;
+    document.getElementById('selection-summary').textContent = `${locality.input.value} · ${cuisine.input.value}`;
+    for (const row of data.restaurants) {
+        const card = addText(cards, 'article', '', 'restaurant-card');
+        addText(card, 'h3', row.name);
+        addText(card, 'p', `Locality: ${row.locality}`);
+        addText(card, 'p', `Cuisines: ${row.cuisines.join(', ')}`);
+        addText(card, 'p', `Recorded rating: ${row.rating} / 5`, 'recorded-rating');
+        addText(card, 'p', row.cost_status === 'eligible' ? `Estimated cost for two: ${row.estimated_cost_for_two.toLocaleString()} (historical estimate)` :
+            `Estimated cost for two: unavailable${row.cost_status === 'conflicting' ? ' (conflicting records)' : ''}`);
+    }
+    if (data.restaurants.length) addText(cards.parentElement, 'p', 'Price figures use the original listing units; currency is not verified.', 'price-note');
+    message(data.restaurants.length ? `${data.restaurants.length} matching restaurant${data.restaurants.length === 1 ? '' : 's'} found.` :
+        'No eligible restaurants match these selections. Try another cuisine, locality or minimum rating.', data.restaurants.length ? 'success' : 'empty');
+}
+form.addEventListener('submit', async e => {
+    e.preventDefault(); if (busy) return;
+    invalidate();
+    const invalid = !locality.value ? locality : !cuisine.value ? cuisine : null;
+    if (invalid) { invalid.input.setAttribute('aria-invalid', 'true'); invalid.input.focus(); message('Choose a supported locality and cuisine from the options.', 'validation'); return; }
+    const selection = {locality:locality.value, cuisine:cuisine.value, min_rating:minimum.value === '' ? null : Number(minimum.value)};
+    const version = ++requestVersion; const controller = new AbortController(); requestController = controller;
+    const timer = setTimeout(() => controller.abort(), 10000);
+    setBusy(true); message('Finding matching restaurants…', 'loading');
+    try {
+        const response = await fetch('/recommend', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(selection), signal:controller.signal});
+        if (version !== requestVersion) return;
+        if (!response.ok) throw new Error(response.status === 503 ? 'unavailable' : response.status === 400 ? 'validation' : 'server');
+        const data = await response.json();
+        if (version !== requestVersion) return;
+        if (!validResponse(data, selection)) throw new Error('response');
+        render(data);
+    } catch (error) {
+        if (version !== requestVersion) return;
+        message(error.message === 'validation' ? 'Please choose supported options and try again.' :
+            error.message === 'response' || error instanceof SyntaxError ? 'The service returned an unexpected response. Please try again.' :
+            'Could not reach the recommendation service. Please try again.', 'error');
+    } finally {
+        clearTimeout(timer);
+        if (version === requestVersion) { requestController = null; setBusy(false); }
     }
 });
+loadOptions(null, true);
 
-// Add event listener to the contact form
+// Contact submissions use the public Formspree endpoint configured in the form.
 const contactForm = document.getElementById('contact-form');
-
-// Handle contact form submission
-if (contactForm) {
-    contactForm.addEventListener('submit', function (e) {
-
-        e.preventDefault(); // Prevent default form submission
-
-        // Validate phone number
-        const phone = phoneInput.value;
-        if (!/^\d{10}$/.test(phone)) {
-            alert('Please enter a valid 10-digit phone number.');
+contactForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = contactForm.querySelector('button[type=submit]');
+    const status = document.getElementById('contact-status');
+    if (submit.disabled) return;
+    if (!contactForm.reportValidity()) return;
+    const data = new FormData(contactForm);
+    for (const field of ['name','email','subject','message']) {
+        const value = (data.get(field) || '').trim();
+        if (!value) {
+            status.dataset.code = 'validation'; status.textContent = 'Please complete all fields.';
+            contactForm.elements.namedItem(field).focus(); return;
+        }
+        data.set(field, value);
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    submit.disabled = true; submit.textContent = 'Sending…';
+    contactForm.setAttribute('aria-busy', 'true');
+    status.dataset.code = 'sending'; status.textContent = '';
+    try {
+        const response = await fetch(contactForm.action, {
+            method: 'POST', body: data, headers: {Accept: 'application/json'},
+            credentials: 'omit', redirect: 'error', signal: controller.signal
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+            status.dataset.code = 'provider-' + response.status;
+            const invalidEmail = Array.isArray(result?.errors) && result.errors.some(error => error?.field === 'email');
+            status.textContent = invalidEmail ? 'Please check your email address and try again.' :
+                response.status === 400 || response.status === 422 ? 'Please check the form details and try again.' :
+                response.status === 429 ? 'Too many requests. Please wait before trying again.' :
+                'Your message could not be submitted. Please try again later.';
             return;
         }
-
-        // Get form data
-        const firstName = this.querySelector('input[name="first_name"]').value;
-        const lastName = this.querySelector('input[name="last_name"]').value;
-        const email = this.querySelector('input[name="email"]').value;
-        const feedback = this.querySelector('textarea[name="feedback"]').value;
-
-        // Show loading state
-        const submitButton = this.querySelector('button[type="submit"]');
-        submitButton.textContent = 'Sending...';
-        submitButton.disabled = true;
-
-        // Prepare template parameters with all possible formats to ensure compatibility
-        const templateParams = {
-            // Format 1: Standard EmailJS format
-            from_name: firstName + " " + lastName,
-            from_email: email,
-            message: feedback + "\n\nPhone: " + phone,
-
-            // Format 2: Original form field names
-            first_name: firstName,
-            last_name: lastName,
-            phone: phone,
-            email: email,
-            feedback: feedback,
-
-            // Format 3: Alternative naming conventions
-            name: firstName + " " + lastName,
-            to_name: "Restaurant Owner",
-
-            // Format 4: Additional fields that might be in the template
-            subject: "Restaurant Feedback",
-            date: new Date().toLocaleDateString()
-        };
-
-        // Preserve the existing feedback account and template configuration.
-        var serviceID = 'service_0fx4jjj'; // Confirmed correct service ID
-        var templateID = 'template_9wm4bcr'; // Confirmed correct template ID
-
-
-
-
-        // No replacement service or fabricated success if the SDK is absent.
-        if (!emailReady || !window.emailjs || typeof window.emailjs.send !== 'function') {
-            submitButton.textContent = 'Submit Feedback';
-            submitButton.disabled = false;
-            console.warn('Feedback service is unavailable.');
-            return;
-        }
-        window.emailjs.send(serviceID, templateID, templateParams)
-            .then(function() {
-
-                // Change button text to "Feedback Submitted"
-                submitButton.textContent = "Feedback Submitted";
-                submitButton.classList.add("bg-green-500");
-                submitButton.classList.remove("bg-blue-500");
-
-                // Refresh the page after a short delay
-                setTimeout(function() {
-                    // Refresh the page
-                    window.location.reload();
-                }, 2000);
-            })
-            .catch(function() {
-
-                console.warn('Feedback could not be sent.');
-
-                // Reset button text and style
-                submitButton.textContent = "Submit Feedback";
-                submitButton.classList.remove("bg-green-500");
-                submitButton.classList.add("bg-blue-500");
-            })
-            .finally(function() {
-                // Only re-enable the button, don't reset the text (that's handled in the success case)
-                submitButton.disabled = false;
-            });
-    });
-}
+        if (result?.ok !== true) throw new Error('unconfirmed');
+        status.dataset.code = 'accepted';
+        status.textContent = 'Message submitted. Thank you.'; contactForm.reset();
+    } catch (error) {
+        status.dataset.code = controller.signal.aborted ? 'timeout' : error.message === 'unconfirmed' ? 'unconfirmed' : 'network';
+        status.textContent = controller.signal.aborted ? 'Submission timed out. Your details have been kept; please try again later.' :
+            error.message === 'unconfirmed' ? 'The contact service did not confirm submission. Your details have been kept.' :
+            'Could not confirm submission. Check your connection and try again.';
+    } finally {
+        clearTimeout(timer); submit.disabled = false; submit.textContent = 'Send Message';
+        contactForm.setAttribute('aria-busy', 'false');
+    }
+});

@@ -1,274 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Restaurant Recommender System</title>
-    <link rel="icon" type="image/png" href="./Image/Project favicon.png" />
-    <link rel="shortcut icon" type="image/png" href="./Image/Project favicon.png" />
-    <link rel="apple-touch-icon" href="./Image/Project favicon.png" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer" />
+    <link rel="icon" type="image/png" href="./Image/favicon-symbol.png" />
+
+    <link rel="apple-touch-icon" href="./Image/favicon-symbol.png" />
     <link href="./output.css" rel="stylesheet" />
-    <style>
-      /* Smooth scrolling for all anchor links */
-      html {
-        scroll-behavior: smooth;
-      }
-
-      /* Ensure sections have proper spacing for navbar */
-      section {
-        scroll-margin-top: 80px;
-      }
-
-      /* Mobile-only fixes - comprehensive solution */
-      @media (max-width: 768px) {
-        /* Fix the root issue - section height and positioning */
-        #Home {
-          height: auto !important;
-          min-height: 100vh !important;
-          padding-top: 80px !important;
-          padding-bottom: 20px !important;
-          justify-content: flex-start !important;
-        }
-
-        /* Fix container height and overflow */
-        #Home .bg-gray-900 {
-          height: auto !important;
-          min-height: 80vh !important;
-          max-height: none !important;
-          overflow: visible !important;
-          justify-content: flex-start !important;
-          padding: 1rem !important;
-          width: 95% !important;
-        }
-
-        /* Fix main heading - force visibility */
-        #Home h1 {
-          font-size: 1.5rem !important; /* text-2xl equivalent */
-          line-height: 1.3 !important;
-          margin-bottom: 0.5rem !important;
-          padding: 0.5rem 0 !important;
-          display: block !important;
-          visibility: visible !important;
-          position: relative !important;
-          z-index: 20 !important;
-        }
-
-        /* Fix subtitle - force visibility */
-        #Home .text-blue-600 {
-          font-size: 1rem !important; /* text-base equivalent */
-          margin-bottom: 0.75rem !important;
-          display: block !important;
-          visibility: visible !important;
-          position: relative !important;
-          z-index: 20 !important;
-        }
-
-        /* Fix form heading */
-        #Home h2:not(.text-blue-600) {
-          font-size: 1.25rem !important; /* text-xl equivalent */
-          margin-bottom: 1rem !important;
-        }
-
-        /* Compact spacing for mobile */
-        #Home .my-5 {
-          margin-top: 0.5rem !important;
-          margin-bottom: 0.5rem !important;
-        }
-
-        #Home .my-3 {
-          margin-top: 0.25rem !important;
-          margin-bottom: 0.25rem !important;
-        }
-
-        /* Ensure left section takes full width and is visible */
-        #Home .flex-col:first-child {
-          padding: 1rem !important;
-          width: 100% !important;
-          order: 1 !important;
-        }
-
-        /* Ensure right section (form) is visible */
-        #Home .flex-col:last-child {
-          padding: 1rem !important;
-          width: 100% !important;
-          order: 2 !important;
-        }
-
-        /* Force mobile layout to be vertical */
-        #Home .md\\:flex-row {
-          flex-direction: column !important;
-        }
-
-        /* Ensure predict button is always visible */
-        #predict-btn {
-          margin-top: 1rem !important;
-          margin-bottom: 1rem !important;
-          position: relative !important;
-          z-index: 30 !important;
-        }
-      }
-
-      /* Input box width control for all screen sizes */
-      #locality, #cuisine {
-        width: 100% !important; /* w-full */
-        max-width: 32rem !important; /* max-w-lg */
-      }
-
-      /* Ensure prediction output is visible and properly styled */
-      #output {
-        position: relative !important;
-        z-index: 10 !important;
-        margin-top: 1rem !important;
-        width: 100% !important;
-        padding: 0.25rem 0.75rem !important; /* Force py-1 px-3 */
-        font-size: 1rem !important; /* Force text-base */
-        line-height: 1.25rem !important;
-      }
-
-      #prediction-rating {
-        display: block !important;
-        visibility: visible !important;
-        padding: 0.25rem 0 !important; /* Force py-1 */
-      }
-
-      #restaurants-list {
-        margin-top: 0.25rem !important; /* Force mt-1 */
-      }
-
-      #suggestions {
-        margin-top: 0.25rem !important; /* Force mt-1 */
-      }
-
-      /* Force feedback form input widths */
-      #contact-form input[type="text"],
-      #contact-form input[type="tel"],
-      #contact-form input[type="email"],
-      #contact-form textarea {
-        width: 66.666667% !important; /* Force w-2/3 */
-        max-width: none !important;
-      }
-
-      /* Ensure output box is hidden by default */
-      div#output {
-        display: none !important;
-        width: auto !important;
-      }
-
-      /* Compact content-based sizing */
-      div#output.show {
-        display: block !important;
-        width: 100% !important;
-        padding: 0.25rem !important;
-        margin: 0.5rem auto !important;
-        text-align: center !important;
-        box-sizing: border-box !important;
-        position: relative !important;
-        min-height: auto !important;
-        height: auto !important;
-      }
-
-      /* Ultra-compact content elements */
-      div#output.show #prediction-rating {
-        white-space: nowrap !important;
-        font-size: 0.875rem !important; /* text-sm */
-        padding: 0 !important;
-        margin: 0 0 0.125rem 0 !important;
-        display: block !important;
-        line-height: 1.2 !important;
-      }
-
-      div#output.show #restaurants-list {
-        margin: 0.125rem 0 0 0 !important;
-        width: 100% !important;
-        display: block !important;
-      }
-
-      div#output.show #restaurants-list h3 {
-        font-size: 0.75rem !important; /* text-xs */
-        margin: 0 0 0.125rem 0 !important;
-        white-space: nowrap !important;
-        display: block !important;
-        line-height: 1.2 !important;
-      }
-
-      div#output.show #restaurants-list .bg-gray-800 {
-        padding: 0.25rem !important;
-        margin: 0.125rem 0 0 0 !important;
-        width: 100% !important;
-        display: block !important;
-        text-align: left !important;
-        line-height: 1.2 !important;
-      }
-
-      div#output.show #suggestions {
-        margin: 0.125rem 0 0 0 !important;
-        font-size: 0.75rem !important; /* text-xs */
-        width: 100% !important;
-        display: block !important;
-        line-height: 1.2 !important;
-      }
-
-      /* Mobile-specific ultra-compact adjustments */
-      @media (max-width: 768px) {
-        div#output.show {
-          width: 100% !important;
-          padding: 0.125rem !important;
-          margin: 0.25rem auto !important;
-          min-height: auto !important;
-          height: auto !important;
-        }
-
-        div#output.show #prediction-rating {
-          font-size: 0.75rem !important; /* text-xs */
-          padding: 0 !important;
-          margin: 0 !important;
-          line-height: 1.1 !important;
-        }
-
-        div#output.show #restaurants-list {
-          margin: 0.125rem 0 0 0 !important;
-        }
-
-        div#output.show #restaurants-list h3 {
-          font-size: 0.625rem !important; /* Even smaller */
-          margin: 0 0 0.0625rem 0 !important;
-          line-height: 1.1 !important;
-        }
-
-        div#output.show #restaurants-list .bg-gray-800 {
-          padding: 0.125rem !important;
-          margin: 0.0625rem 0 0 0 !important;
-          line-height: 1.1 !important;
-          font-size: 0.75rem !important;
-        }
-
-        div#output.show #suggestions {
-          margin: 0.0625rem 0 0 0 !important;
-          font-size: 0.625rem !important;
-          line-height: 1.1 !important;
-        }
-      }
-    </style>
   </head>
-  <body class="font-poppins pt-16">
+  <body class="font-poppins">
     <!-- Navbar -->
 
-    <nav class="px-5 flex justify-between items-center bg-white md:justify-around fixed top-0 left-0 right-0 z-50 shadow-md transition-all duration-300">
-      <!-- navlogo -->
-      <a href="index.html" class="flex gap-1 justify-center items-center py-2" onclick="window.location.reload(); return false;">
+    <nav class="flex justify-between items-center bg-white fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+      <a href="index.html" class="flex gap-1 justify-center items-center py-2">
         <img
           src="./Image/Restaurant logo.png"
-          alt="Restaurant Logo"
-          class="object-cover max-w-12 max-h-12" />
+          alt="Restaurant Recommender — Home"
+          />
       </a>
-
-      <!-- nav-menu -->
 
       <div id="nav-menu" class="hidden md:flex gap-12">
         <a href="#Home" class="text-xl font-medium hover:text-primary">Home</a>
@@ -279,35 +29,32 @@
           >Contact Us</a
         >
       </div>
-
-      <!-- Our Teams -->
       <a href="meetourteam.html"
         class="text-xl hidden md:block px-4 py-2 border rounded-lg bg-primary text-white cursor-pointer hover:border-transparent">
-        Our Teams
+        Our Team
       </a>
-
-      <!-- Hamburger -->
       <button
         class="md:hidden px-2 font-medium text-2xl flex items-center justify-center"
-        onclick="handleMenu()"
+        onclick="handleMenu()" aria-controls="nav-section" aria-expanded="false"
         aria-label="Toggle navigation menu">
-        <i class="fa-solid fa-bars text-gray-700"></i>
+        <span aria-hidden="true">☰</span>
       </button>
 
       <div id="nav-section" class="md:hidden fixed top-0 left-0 right-0 bg-gray-200 z-50 hidden">
         <div class="nav-bar flex justify-between px-7">
-          <a href="index.html" class="flex gap-1 items-center p-2" onclick="window.location.reload(); return false;">
+          <a href="index.html" class="flex gap-1 items-center p-2">
             <img
               src="./Image/Restaurant logo.png"
-              alt="Restaurant Logo"
-              class="object-cover max-w-12 max-h-12" />
-          </a>
+              alt="Restaurant Recommender — Home"
+              />
+ 
+            </a>
 
           <button
             class="md:hidden px-2 font-medium text-2xl flex items-center justify-center"
-            onclick="handleMenu()"
+            onclick="handleMenu()" aria-controls="nav-section" aria-expanded="false"
             aria-label="Close navigation menu">
-            <i class="fa-solid fa-xmark text-gray-700"></i>
+            <span aria-hidden="true">×</span>
           </button>
         </div>
 
@@ -329,7 +76,7 @@
           >
           <a href="meetourteam.html"
             class="m-3 text-xl px-4 py-2 border rounded-lg bg-primary text-white cursor-pointer hover:border-gray-400 outline-none">
-            Our Teams
+            Our Team
           </a>
         </div>
       </div>
@@ -337,236 +84,110 @@
 
     <!-- Home -->
 
-    <section id="Home" class="relative w-screen h-screen bg-cover bg-center bg-no-repeat flex flex-col justify-center items-center" style="background-image: url('./Image/BG 4.jpg')">
-      <div class="absolute inset-0 bg-black opacity-70"></div>
-
-      <!-- Internal Div -->
-
-      <div class="bg-gray-900 opacity-75 w-[85%] md:mx-16 md:h-3/4 rounded-2xl overflow-hidden flex flex-col justify-center items-center text-white z-10 md:flex-row">
-
-        <!-- Left Section -->
-        <div class=" p-5 flex flex-col md:w-1/2 md:h-full md:flex md:flex-col md:justify-center">
-          <h1 class=" font-bold text-3xl md:text-5xl mb-2 text-red-500 py-2 text-wrap animate-slideDownFade">Restaurant recommender system</h1>
-          <h2 class="text-blue-600 font-semibold text-md">Based on Indore Location......</h2>
-          <p class="font-semibold text-[15px] my-5 text-shadow-white">
-            Welcome to our Restaurant Recommender System 🎉
-          </p>
-          <p class="font-semibold text-[15px] my-3 text-shadow-white">
-            Finding the perfect restaurant can be overwhelming, but we make it simple and effortless. Our AI-powered recommendation system helps you discover top-rated restaurants tailored to your location, taste preferences, and favorite cuisines.
-          </p>
-          <p class="font-semibold text-[15px] my-3 text-shadow-white">
-            Whether you're craving spicy Indian, authentic Italian, cozy cafés, or something new, we've got you covered. 🧑‍🍳🍜
-          </p>
-
-          <p class="font-semibold text-[15px] my-3 text-shadow-white">
-            Start exploring now — your next great meal is just a click away!
-          </p>
-        </div>
-
-        <!-- Right Section -->
-        <div class="z-10 py-4 px-6 flex flex-col justify-center w-full md:w-1/2 md:h-full">
-          <h2 class="mb-3 md:mb-7 text-center font-semibold text-3xl md:text-4xl">Find Your Best Restaurant</h2>
-          <!-- <div class="w-10 h-1 bg-green-400 mx-auto mb-2"></div> -->
-
-          <form id="prediction-form" class="flex flex-col justify-center px-6">
-            <label for="locality" class="text-shadow-white block mb-2 font-semibold">Locality :</label>
-            <input id="locality" type="text" class="focus:outline-none transition-all duration-300 ease-in-out border rounded-xl mb-2 px-3 py-2 placeholder-gray-400 w-full max-w-lg" placeholder="Enter locality" required>
-
-            <label class="block mb-2 font-semibold text-shadow-white" for="cuisine">Cuisine :</label>
-            <input id="cuisine" type="text" class="focus:outline-none transition-all duration-300 ease-in-out border rounded-xl mb-2 px-3 py-2 placeholder-gray-400 w-full max-w-lg" placeholder="Enter your preferred cuisine" required>
-
-            <button id="predict-btn" type="submit" class="text-shadow-white cursor-pointer bg-blue-500 hover:bg-blue-600 hover:shadow-blue-700 rounded-2xl px-5 py-2 my-3" style="margin-left: auto; margin-right: auto; transform: translateX(-30px);">
-              <span>Predict</span>
-              <span id="loading-spinner" class="hidden ml-2">
-                <i class="fas fa-spinner fa-spin"></i>
-              </span>
-            </button>
-          </form>
-
-          <!-- Output will be displayed here -->
-          <div id="output" class="mt-3 text-white text-base font-medium border border-gray-600 rounded-lg mx-auto px-3 py-1 bg-gray-900">
-            <div id="prediction-rating" class="text-center py-1"></div>
-            <div id="restaurants-list" class="mt-1"></div>
-            <div id="suggestions" class="mt-1 text-yellow-300"></div>
+    <main>
+    <section id="Home" class="home-section" style="background-image: url('./Image/BG 4-generated.jpg')">
+      <div class="home-panel">
+        <div class="home-columns">
+          <div class="introduction">
+            <p class="eyebrow">SYNTHETIC PREVIEW — TEST DATA ONLY</p>
+            <h1>Restaurant Recommender System</h1>
+            <p class="intro-subtitle">Discover your next favourite restaurant.</p>
+            <p>Find restaurants across Indore based on your preferred locality, cuisine and rating.</p>
           </div>
-
+          <div class="recommendation-form-panel">
+            <h2>Find Restaurants</h2>
+            <form id="recommendation-form" novalidate aria-busy="false">
+            <div class="field combo" id="locality-field">
+              <label for="locality">Locality <span class="required-note">(required)</span></label>
+              <input id="locality" name="locality" role="combobox" aria-required="true" aria-autocomplete="list" aria-expanded="false" aria-controls="locality-options" aria-describedby="locality-help" autocomplete="off" placeholder="Search localities" disabled>
+              <p id="locality-help" class="sr-only">Type to search, then choose an option. Use arrow keys and Enter.</p>
+              <ul id="locality-options" role="listbox" aria-label="Locality options" hidden></ul>
+            </div><div class="field combo" id="cuisine-field">
+              <label for="cuisine">Cuisine <span class="required-note">(required)</span></label>
+              <input id="cuisine" name="cuisine" role="combobox" aria-required="true" aria-autocomplete="list" aria-expanded="false" aria-controls="cuisine-options" aria-describedby="cuisine-help" autocomplete="off" placeholder="Choose a locality first" disabled>
+              <p id="cuisine-help" class="sr-only">Type to search, then choose an option. Use arrow keys and Enter.</p>
+              <ul id="cuisine-options" role="listbox" aria-label="Cuisine options" hidden></ul>
+            </div>
+              <div class="field">
+                <label for="min-rating">Minimum Rating <span class="required-note">(optional)</span></label>
+                <select id="min-rating" aria-describedby="rating-help">
+<option value="">Any rating</option><option value="3">3.0 and above</option><option value="4">4.0 and above</option><option value="4.5">4.5 and above</option><option value="5">5.0 only</option></select>
+                <p id="rating-help" class="sr-only">Choose Any rating to apply no minimum.</p>
+              </div>
+              <button id="recommend-btn" class="action-button" type="submit" disabled>Recommend Restaurants</button>
+              <button id="retry-options" class="text-button" type="button" hidden>Retry loading options</button>
+            </form>
+          </div>
         </div>
-
+        <p id="recommendation-status" role="status" aria-live="polite" aria-atomic="true">Loading locality and cuisine options…</p>
+        <section id="results" aria-labelledby="results-heading" hidden>
+          <h2 id="results-heading">Matching restaurants</h2>
+          <p id="selection-summary"></p>
+          <div id="restaurant-cards" class="restaurant-cards"></div>
+        </section>
+        <p class="historical-note">Synthetic preview: all restaurant results are invented test fixtures, not real listings.</p>
       </div>
-
-</section>
+    </section>
 
     <!-- About -->
 
-    <section id="About" class="px-4 py-5 md:px-16">
-      <h2
-        class="text-center text-2xl font-semibold md:text-3xl animate-pulse">
-        About Us
-      </h2>
-
-      <div
-        class="mt-8 flex flex-col md:flex-row items-stretch bg-gray-200 rounded-3xl shadow-lg overflow-hidden">
-        <!-- Text Section -->
-        <div class="p-10 md:w-1/2 flex flex-col justify-center">
-          <h3
-            class="mb-4 text-xl font-bold md:text-2xl typing-effect text-blue-600 tracking-wide">
-            About Our Restaurant Dataset
-          </h3>
-          <p class="mt-4 text-gray-800 max-w-9/10">
-            In today's fast-paced world, choosing the right restaurant can be
-            overwhelming. With thousands of dining options available, how do you
-            know which one suits your taste and budget? Our Restaurant
-            Recommender System solves this problem by providing personalized
-            restaurant recommendations based on ratings, location, cuisine
-            preferences, and data-driven insights.
-          </p>
-          <p class="mt-4 text-gray-800 max-w-9/10">
-            Whether you're craving Italian, Indian, or Chinese cuisine, our
-            system helps you discover the best places to eat with just a few
-            clicks.
-          </p>
+    <section id="About" class="about-section">
+      <p class="section-eyebrow">About Us</p>
+      <div class="about-columns">
+        <div>
+          <h2>Discover the Best of Indore's Food Scene</h2>
+          <p>Restaurant Recommender System is a data-driven platform designed to simplify restaurant discovery across Indore. Whether you are looking for a quick meal, a family dinner or a particular cuisine, our platform helps you explore suitable restaurants based on your preferences.</p>
+          <dl class="coverage-stats" aria-label="Synthetic test fixture coverage">
+            <div><dt>Synthetic Records</dt><dd>8</dd></div>
+            <div><dt>Test Localities</dt><dd>2</dd></div>
+            <div><dt>Test Cuisines</dt><dd>3</dd></div>
+          </dl>
         </div>
-
-        <!-- Image Section -->
-        <div class="md:w-1/2">
-          <img
-            src="./Image/About.jpg"
-            alt="Delicious food"
-            class="w-full h-full object-cover" />
+        <img src="./Image/About-generated.jpg" alt="Burger with fresh vegetables" class="about-photo" loading="lazy">
+      </div>
+      <div class="offers">
+        <h3>What We Offer</h3>
+        <div class="offer-grid">
+          <div><h4>Location-Based Discovery</h4><p>Explore restaurants in your preferred locality.</p></div>
+          <div><h4>Cuisine-Based Search</h4><p>Find restaurants serving your favourite cuisine.</p></div>
+          <div><h4>Rating-Based Recommendations</h4><p>Discover highly rated matching restaurants.</p></div>
+          <div><h4>Data-Driven Insights</h4><p>Recommendations supported by structured restaurant data.</p></div>
         </div>
       </div>
     </section>
 
     <!-- Feedback -->
 
-    <section id="Contact" class="px-4 py-5 md:px-16">
-      <!-- Heading -->
-      <h2
-        class=" text-center text-2xl md:text-3xl font-semibold animate-pulse">
-        Contact Us
-      </h2>
-
-      <!-- Internal Div -->
-      <div
-        class="mt-8 flex flex-col md:flex-row items-stretch bg-gray-200 rounded-3xl shadow-lg overflow-hidden">
-        <!-- Left-Section -->
-        <div class="md:w-1/2">
-          <img
-            src="./Image/Contact 2.jpg"
-            alt="Contact us - Restaurant feedback"
-            class="w-full h-full object-cover" />
-        </div>
-        <!-- Right-Section -->
-        <div
-          class="m-2 px-10 md:w-1/2 flex flex-col justify-center items-center">
-          <!-- Heading -->
-          <h3 class="my-2 text-xl font-poppins md:text-2xl tracking-wide">
-            Restaurant Feedback Form
-          </h3>
-
-          <!-- Form -->
-
-          <form id="contact-form"
-            class="my-3 rounded-2xl bg-white flex flex-col justify-center items-center w-9/10">
-            <input
-              type="text"
-              name="first_name"
-              placeholder="Enter your First name :"
-              required
-              class="border border-gray-200 rounded-xl px-5 py-[6px] mt-5 w-2/3 shadow-lg focus:ring-2 focus:ring-gray-300 focus:border-gray-300 focus:outline-none" />
-
-            <input
-              type="text"
-              name="last_name"
-              placeholder="Enter your Last name :"
-              required
-              class="border border-gray-200 rounded-xl px-5 py-[6px] mt-5 w-2/3 shadow-lg focus:ring-2 focus:ring-gray-300 focus:border-gray-300 focus:outline-none" />
-
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              placeholder="Enter your phone number :"
-              required
-              class="border border-gray-200 rounded-xl px-5 py-[6px] mt-5 w-2/3 shadow-lg focus:ring-2 focus:ring-gray-300 focus:border-gray-300 focus:outline-none" />
-
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email :"
-              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-              required
-              class="border border-gray-200 rounded-xl px-5 py-[6px] mt-5 w-2/3 shadow-lg focus:ring-2 focus:ring-gray-300 focus:border-gray-300 focus:outline-none" />
-
-            <textarea
-              name="feedback"
-              rows="4"
-              placeholder="Enter your feedback here !"
-              class="border border-gray-200 rounded-xl px-5 py-[6px] mt-5 w-2/3 shadow-lg focus:ring-2 focus:ring-gray-300 focus:border-gray-300 focus:outline-none resize-none"></textarea>
-
-            <!-- Submit Button -->
-
-            <div class="text-center">
-              <button
-                type="submit"
-                class="my-5 w-full py-3 px-4 bg-blue-500 font-semibold text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
-                Submit Feedback
-              </button>
-            </div>
-          </form>
-        </div>
+    <section id="Contact" class="contact-section">
+      <header class="section-heading"><h2>Get in Touch</h2><p>We would love to hear from you.</p></header>
+      <div class="contact-columns">
+      <div class="contact-introduction">
+        <h3>Let's Connect</h3>
+        <p>Have a suggestion, question or feedback about our restaurant recommendation platform?</p>
+        <dl class="contact-topics">
+          <div><dt>Feedback</dt><dd>Share your experience with our platform.</dd></div>
+          <div><dt>Suggestions</dt><dd>Help us improve restaurant discovery.</dd></div>
+          <div><dt>Report an Issue</dt><dd>Tell us if something isn't working correctly.</dd></div>
+          <div><dt>Coverage Area</dt><dd>Indore, Madhya Pradesh, India.</dd></div>
+        </dl>
+      </div>
+      <form id="contact-form" action="https://formspree.io/f/xzegonqv" method="POST" aria-busy="false">
+        <input type="text" name="_gotcha" autocomplete="off" tabindex="-1" hidden>
+        <label for="contact-name">Name</label>
+        <input id="contact-name" name="name" autocomplete="name" placeholder="Your name" required maxlength="200">
+        <label for="contact-email">Email</label>
+        <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+        <label for="contact-subject">Subject</label>
+        <input id="contact-subject" name="subject" placeholder="What would you like to share?" required maxlength="160">
+        <label for="contact-message">Message</label>
+        <textarea id="contact-message" name="message" rows="4" placeholder="Your question, suggestion or feedback" required maxlength="4000"></textarea>
+        <button type="submit" class="action-button">Send Message</button>
+        <p id="contact-status" role="status" aria-live="polite"></p>
+      </form>
       </div>
     </section>
 
-    <!-- Feedback Success Popup -->
-    <div id="feedback-popup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-      <div class="bg-white rounded-lg p-8 max-w-md w-full">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-xl font-bold text-green-600">Thank You!</h3>
-          <button id="close-popup" class="text-gray-500 hover:text-gray-700">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <div class="mb-4">
-          <p class="text-gray-600">Thank you for your feedback!</p>
-        </div>
-        <div class="flex justify-end">
-          <button id="confirm-popup" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
-            OK
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Feedback Error Popup -->
-    <div id="error-popup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-      <div class="bg-white rounded-lg p-8 max-w-md w-full">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-xl font-bold text-red-600">Error</h3>
-          <button id="close-error-popup" class="text-gray-500 hover:text-gray-700">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <div class="mb-4">
-          <p id="error-message" class="text-gray-600">Failed to send feedback. Please try again later.</p>
-        </div>
-        <div class="flex justify-end">
-          <button id="confirm-error-popup" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
-            OK
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- EmailJS SDK - Latest Version -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-<script src="script.js"></script>
-
-
-
+    </main>
+    <script src="script.js"></script>
   </body>
 </html>

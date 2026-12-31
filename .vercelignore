@@ -1,0 +1,24 @@
+# Proposed deployment allowlist; data/image inclusion still requires rights clearance.
+/*
+!app.py
+!candidate_catalog.py
+!recommendation_service.py
+!index.html
+!meetourteam.html
+!script.js
+!output.css
+!requirements.txt
+!requirements-serve.txt
+!.python-version
+!vercel.json
+!Image/
+Image/*
+!Image/About-generated.jpg
+!Image/BG 4-generated.jpg
+!Image/Restaurant logo.png
+!Image/favicon-symbol.png
+!data/
+data/*
+!data/processed/
+data/processed/*
+!data/processed/restaurants_v1.csv

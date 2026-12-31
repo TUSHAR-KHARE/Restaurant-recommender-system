@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "flask",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{index.html,meetourteam.html,script.js,output.css,data/processed/restaurants_v1.csv,Image/About-generated.jpg,Image/BG 4-generated.jpg,Image/Restaurant logo.png,Image/favicon-symbol.png}",
+      "excludeFiles": "{.phase*/**,.venv*/**,venv/**,node_modules/**,**/__pycache__/**,.env*,.{aws,codex,vercel}/**,analysis-output/**,{scripts,tests,docs,publication,presentation,powerbi}/**,requirements-analysis*.txt,*.{ipynb,pbix,pptx,pkl,csv,xlsx},data/metadata/**}"
+    }
+  }
+}

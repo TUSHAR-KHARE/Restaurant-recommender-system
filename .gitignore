@@ -1,0 +1,48 @@
+# Local environments, third-party installs and development caches.
+.venv*/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+analysis-output/
+.coverage
+htmlcov/
+*.egg-info/
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Private configuration and local hosting metadata.
+.env
+.env.*
+!.env.example
+.codex/
+.aws/
+.vercel/
+
+# Accepted local evidence and historical dependency snapshot.
+.phase*-audit/
+requirements-analysis-legacy.txt
+
+# Publication-sensitive inputs and deliverables; retain locally.
+data/
+Image/
+*.pbix
+zomato_indore.csv
+zomato_indore.xlsx
+restaurant_recommender.pkl
+Restaurant-recommendation-system-indore.ipynb
+Restaurant Recommender System.pptx
+presentation/
+powerbi/
+model.py
+tests/test_recommendations.py
+
+# Ignoring tracked files does not remove them from Git or its history.
+# No data/image/output redistribution permission is implied by this list.
