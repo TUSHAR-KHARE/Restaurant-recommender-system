@@ -32,7 +32,11 @@ requirements-analysis-legacy.txt
 
 # Publication-sensitive inputs and deliverables; retain locally.
 data/
-Image/
+Image/*
+!Image/About-generated.jpg
+!Image/BG 4-generated.jpg
+!Image/Restaurant logo.png
+!Image/favicon-symbol.png
 *.pbix
 zomato_indore.csv
 zomato_indore.xlsx
@@ -46,3 +50,25 @@ tests/test_recommendations.py
 
 # Ignoring tracked files does not remove them from Git or its history.
 # No data/image/output redistribution permission is implied by this list.
+
+# Portfolio publication boundary; preserve restricted sources and generated artifacts locally.
+backups/
+recovery/
+build/
+dist/
+*.bak
+*.orig
+*.rej
+*.backup
+*.csv
+*.xlsx
+*.parquet
+*.feather
+*.pkl
+*.pptx
+*.ipynb
+!publication/
+publication/*
+!publication/Restaurant-recommendation-system-indore.public.ipynb
+docs/screenshots/*
+!docs/screenshots/home.png

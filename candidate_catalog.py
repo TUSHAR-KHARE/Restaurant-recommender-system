@@ -11,7 +11,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 CANONICAL_PATH = Path(__file__).resolve().parent / 'data/processed/restaurants_v1.csv'
-CANONICAL_SHA256 = '4bea9d983d5b101baec1af7bda4ba68e46aeb50001adcd79ec1b6f85deac26d5'
+CANONICAL_SHA256 = '0aa90fe1c63242f6bfd7578858fe1bbb7abb9a0665cb3ca2bb1039e998252a54'
 FIELDS = ('observation_id', 'candidate_entity_id', 'restaurant_name', 'locality',
           'cuisines', 'avg_cost_for_two', 'aggregate_rating', 'conflict_flag', 'source_record_count')
 
@@ -111,7 +111,7 @@ def load_catalog(path=CANONICAL_PATH):
         if tuple(reader.fieldnames or ()) != FIELDS:
             raise CatalogUnavailable('Invalid schema')
         catalog = Catalog.from_rows(reader)
-        if catalog.observation_count != 8 or len(catalog.candidates) != 8:
+        if catalog.observation_count != 929 or len(catalog.candidates) != 916:
             raise CatalogUnavailable('Invalid canonical population')
         return catalog
     except (OSError, UnicodeError, ValueError, csv.Error) as exc:
