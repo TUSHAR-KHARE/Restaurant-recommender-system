@@ -19,7 +19,7 @@ Historical listings do not establish current availability, verified physical ide
 3. Sort recorded rating descending, then full candidate ID ascending.
 4. Return at most three unique candidates and distinguish the displayed count from all eligible matches.
 
-Cost is display-only. All canonical costs are Indian Rupees (INR), as confirmed by the owner, and display as ₹1,500 or ₹1,100. Amounts are not converted or divided. Empty results remain empty; the service does not broaden filters or invent filler records. All displayed ratings are historical recorded values. See the [complete workflow and file guide](docs/RECOMMENDATION-METHODOLOGY.md).
+Cost is display-only. All canonical costs are Indian Rupees (INR), as confirmed by the owner, and display as ₹1,500 or ₹1,100. Amounts are not converted or divided. When no eligible recommendations exist, a separate reference section shows up to three exact locality/cuisine matches, with recorded rating, INR cost and the reason each is ineligible. Missing or unusable values display as "Not available". These cards do not count as recommendations; the service does not broaden filters or invent filler records. All displayed ratings are historical recorded values. See the [complete workflow and file guide](docs/RECOMMENDATION-METHODOLOGY.md).
 
 ## Technology stack
 

@@ -10,7 +10,7 @@ The live website is a small filtering and sorting application over historical da
 4. **Populate the form.** `GET /recommendation-options` supplies supported localities and individual cuisines. Selecting a locality refreshes its cuisine options. The browser cancels obsolete requests so an older response cannot replace a newer selection.
 5. **Submit a choice.** The visitor chooses locality, one cuisine and optionally a minimum rating. `script.js` posts these values as JSON to `/recommend`; it does not send a budget or a requested result count.
 6. **Validate and filter.** Flask checks the request and calls `recommend()`. Candidates must match the exact locality and cuisine, have eligible rating/cuisine attributes, and meet the inclusive rating threshold if present. Missing/conflicting cost affects display only.
-7. **Order and return.** Sort recorded rating descending, break ties by full candidate ID ascending, count all matches and return at most three unique candidates. An empty match remains empty.
+7. **Order and return.** Sort recorded rating descending, break ties by full candidate ID ascending, count all matches and return at most three unique candidates. The eligible list remains empty when none qualify. In that case, return up to three separate locality/cuisine reference matches with their rating/cost and exclusion reason; order these by candidate ID, not by recommendation rank.
 8. **Display safely.** The browser checks the response, preserves its order, creates cards using `textContent`, and says how many candidates are displayed out of all matches. Ratings are recorded historical values. Contact submission is a separate browser-to-Formspree path.
 
 ```mermaid
@@ -36,7 +36,7 @@ flowchart LR
 | `SearchSelect` / `loadOptions()` in JavaScript | Make the accessible searchable selectors and fetch their current choices. |
 | `validResponse()` / `render()` | Check returned data and display actual restaurant cards safely. |
 
-`candidate_entity_id` identifies a provisional dataset candidate; `observation_id` identifies a cleaned observation. `total_matches` counts all eligible candidates; `restaurants` contains only the displayed subset. These are intentionally different quantities.
+`candidate_entity_id` identifies a provisional dataset candidate; `observation_id` identifies a cleaned observation. `total_matches` counts all eligible candidates; `restaurants` contains only the displayed subset. `matching_restaurants` is a separate reference-only list returned only when there are no eligible recommendations. It never changes `restaurants`, `total_matches`, eligibility or ranking. Reference cards require the same exact locality and usable cuisine membership; missing/conflicting ratings or a rating below the chosen minimum explain ineligibility. A missing/conflicting cost alone never excludes a recommendation. There is no broader-locality or different-cuisine substitution.
 
 ## Metric and eligibility rules
 
@@ -44,7 +44,7 @@ The owner confirms all canonical cost amounts are **Indian Rupees (INR)**. The A
 
 - Recorded ratings must be finite, within the accepted range and agree across a candidate's observations. Missing/invalid/conflicting ratings are excluded, including with Any rating.
 - Cuisine token sets must agree after the accepted normalization. Matching one cuisine checks membership in that set, not a substring of the whole comma-separated string.
-- A usable cost is positive, finite and agreeing. Otherwise display it as unavailable; do not average conflicting costs, filter by price or rank on price.
+- A usable cost is positive, finite and agreeing. Otherwise display it as "Not available"; do not average conflicting costs, filter by price or rank on price.
 - No minimum rating means no numerical cutoff. A supplied minimum is inclusive. Unknown selections, boolean/numeric-string ratings and unapproved fields such as budget/sort/limit are rejected.
 - Website ties are capped at three using candidate ID. The analytical top-ten report has a separate cutoff-tie-inclusive policy.
 - There is no fallback to broader localities, invented restaurants, a duplicate filler card.

@@ -38,6 +38,12 @@ def validate_locality(catalog, locality):
     return locality
 
 
+def restaurant_details(candidate):
+    return dict(candidate_entity_id=candidate.candidate_entity_id, name=candidate.name,
+                locality=candidate.locality, cuisines=list(candidate.cuisines), rating=candidate.rating,
+                estimated_cost_for_two=candidate.cost, cost_status=candidate.cost_status)
+
+
 def recommend(catalog, data):
     locality, cuisine, minimum = validate_request(data)
     validate_locality(catalog, locality)
@@ -47,11 +53,28 @@ def recommend(catalog, data):
                and c.locality == locality and cuisine in c.cuisine_tokens
                and (minimum is None or c.rating >= minimum)]
     matches.sort(key=lambda c: (-c.rating, c.candidate_entity_id))
-    restaurants = [dict(candidate_entity_id=c.candidate_entity_id, name=c.name, locality=c.locality,
-                        cuisines=list(c.cuisines), rating=c.rating, estimated_cost_for_two=c.cost,
-                        cost_status=c.cost_status) for c in matches[:3]]
+    restaurants = [restaurant_details(c) for c in matches[:3]]
+    matching_restaurants = []
+    if not restaurants:
+        # Reference cards retain exact locality/cuisine; they are not recommendations.
+        for candidate in sorted(catalog.candidates, key=lambda c: c.candidate_entity_id):
+            if (candidate.cuisine_status != 'eligible' or candidate.locality != locality
+                    or cuisine not in candidate.cuisine_tokens):
+                continue
+            if candidate.rating_status == 'conflicting':
+                reason = 'Recorded ratings conflict across listings; no single usable rating is available.'
+            elif candidate.rating_status != 'eligible':
+                reason = 'A usable recorded rating is not available.'
+            elif minimum is not None and candidate.rating < minimum:
+                reason = f'Recorded rating is below the selected minimum of {minimum:g} / 5.'
+            else:
+                continue
+            matching_restaurants.append(dict(restaurant_details(candidate),
+                                             rating_status=candidate.rating_status, exclusion_reason=reason))
+            if len(matching_restaurants) == 3:
+                break
     return dict(status='success', code='OK' if restaurants else 'NO_MATCHES', restaurants=restaurants,
-                total_matches=len(matches), selection=dict(locality=locality, cuisine=cuisine, min_rating=minimum),
+                total_matches=len(matches), matching_restaurants=matching_restaurants, selection=dict(locality=locality, cuisine=cuisine, min_rating=minimum),
                 method='observed_rating', data_version='restaurants_v1', historical_data=True,
                 disclosure=DISCLOSURE, cost_units='INR')
 

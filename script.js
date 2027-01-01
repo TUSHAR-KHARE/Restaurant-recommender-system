@@ -174,33 +174,44 @@ function validResponse(data, selection) {
         data.data_version !== 'restaurants_v1' || data.historical_data !== true || typeof data.disclosure !== 'string' ||
         !data.selection || data.selection.locality !== selection.locality || data.selection.cuisine !== selection.cuisine || data.selection.min_rating !== selection.min_rating ||
         !Number.isInteger(data.total_matches) || data.total_matches < 0 || !Array.isArray(data.restaurants) ||
-        data.restaurants.length !== Math.min(3, data.total_matches) || (data.code === 'NO_MATCHES') !== (data.restaurants.length === 0)) return false;
+        data.restaurants.length !== Math.min(3, data.total_matches) || (data.code === 'NO_MATCHES') !== (data.restaurants.length === 0) ||
+        !Array.isArray(data.matching_restaurants) || data.matching_restaurants.length > 3 ||
+        (data.restaurants.length > 0 && data.matching_restaurants.length > 0)) return false;
     const ids = new Set();
-    return data.restaurants.every(row => {
+    function validRow(row, referenceOnly) {
         if (!row || typeof row.candidate_entity_id !== 'string' || !/^ent_[a-f0-9]{64}$/.test(row.candidate_entity_id) || ids.has(row.candidate_entity_id)) return false;
         ids.add(row.candidate_entity_id);
+        const validRating = Number.isFinite(row.rating) && row.rating >= 0 && row.rating <= 5;
         return typeof row.name === 'string' && row.name.trim() && row.locality === selection.locality &&
             Array.isArray(row.cuisines) && row.cuisines.length > 0 && row.cuisines.every(x => typeof x === 'string' && x.trim()) &&
-            Number.isFinite(row.rating) && row.rating >= 0 && row.rating <= 5 &&
+            (referenceOnly ? ['eligible','invalid_or_missing','conflicting'].includes(row.rating_status) &&
+                (row.rating_status === 'eligible' ? validRating && selection.min_rating !== null && row.rating < selection.min_rating : row.rating === null) &&
+                row.cuisines.some(x => x.toLowerCase() === selection.cuisine) &&
+                typeof row.exclusion_reason === 'string' && row.exclusion_reason.trim() : validRating) &&
             ['eligible','invalid_or_missing','conflicting'].includes(row.cost_status) &&
             (row.cost_status === 'eligible' ? Number.isFinite(row.estimated_cost_for_two) && row.estimated_cost_for_two > 0 : row.estimated_cost_for_two === null);
-    });
+    }
+    return data.restaurants.every(row => validRow(row, false)) && data.matching_restaurants.every(row => validRow(row, true));
 }
 function render(data) {
     results.hidden = false;
+    const referenceOnly = !data.restaurants.length && data.matching_restaurants.length > 0;
+    const rows = referenceOnly ? data.matching_restaurants : data.restaurants;
+    document.getElementById('results-heading').textContent = referenceOnly ? 'Matching restaurants - not eligible recommendations' : 'Eligible recommendations';
     document.getElementById('selection-summary').textContent = `${locality.input.value} · ${cuisine.input.value}`;
-    for (const row of data.restaurants) {
+    for (const row of rows) {
         const card = addText(cards, 'article', '', 'restaurant-card');
         addText(card, 'h3', row.name);
         addText(card, 'p', `Locality: ${row.locality}`);
         addText(card, 'p', `Cuisines: ${row.cuisines.join(', ')}`);
-        addText(card, 'p', `Recorded rating: ${row.rating} / 5`, 'recorded-rating');
+        addText(card, 'p', `Recorded rating: ${Number.isFinite(row.rating) ? row.rating + ' / 5' : 'Not available'}`, 'recorded-rating');
         addText(card, 'p', row.cost_status === 'eligible' ? `Estimated cost for two: ${row.estimated_cost_for_two.toLocaleString('en-IN', {
             style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2
-        })}` :
-            `Estimated cost for two: unavailable${row.cost_status === 'conflicting' ? ' (conflicting records)' : ''}`);
+        })}` : 'Estimated cost for two: Not available');
+        if (referenceOnly) addText(card, 'p', `Why not eligible: ${row.exclusion_reason}`);
     }
     message(data.restaurants.length ? `Showing ${data.restaurants.length} of ${data.total_matches} matching restaurant${data.total_matches === 1 ? '' : 's'}.` :
+        referenceOnly ? `No eligible recommendations. Showing ${rows.length} restaurant${rows.length === 1 ? '' : 's'} that match the locality and cuisine only.` :
         'No eligible restaurants match these selections. Try another cuisine, locality or minimum rating.', data.restaurants.length ? 'success' : 'empty');
 }
 form.addEventListener('submit', async e => {
