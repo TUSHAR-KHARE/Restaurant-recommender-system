@@ -128,7 +128,7 @@ function setBusy(value) {
 }
 function invalidate() {
     requestVersion++; requestController?.abort(); requestController = null;
-    results.hidden = true; cards.replaceChildren(); results.querySelectorAll('.price-note').forEach(x => x.remove()); setBusy(false);
+    results.hidden = true; cards.replaceChildren(); setBusy(false);
     message('');
 }
 const cuisine = new SearchSelect('cuisine', invalidate);
@@ -195,10 +195,11 @@ function render(data) {
         addText(card, 'p', `Locality: ${row.locality}`);
         addText(card, 'p', `Cuisines: ${row.cuisines.join(', ')}`);
         addText(card, 'p', `Recorded rating: ${row.rating} / 5`, 'recorded-rating');
-        addText(card, 'p', row.cost_status === 'eligible' ? `Estimated cost for two: ${row.estimated_cost_for_two.toLocaleString()} (historical estimate)` :
+        addText(card, 'p', row.cost_status === 'eligible' ? `Estimated cost for two: ${row.estimated_cost_for_two.toLocaleString('en-IN', {
+            style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2
+        })}` :
             `Estimated cost for two: unavailable${row.cost_status === 'conflicting' ? ' (conflicting records)' : ''}`);
     }
-    if (data.restaurants.length) addText(cards.parentElement, 'p', 'Price figures use the original listing units; currency is not verified.', 'price-note');
     message(data.restaurants.length ? `Showing ${data.restaurants.length} of ${data.total_matches} matching restaurant${data.total_matches === 1 ? '' : 's'}.` :
         'No eligible restaurants match these selections. Try another cuisine, locality or minimum rating.', data.restaurants.length ? 'success' : 'empty');
 }

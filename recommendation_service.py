@@ -1,8 +1,7 @@
 """Rule-based historical restaurant filtering and ordering."""
 import math
 
-DISCLOSURE = ('Historical recorded data; availability and physical restaurant identity are unverified. '
-              'Unresolved ratings are excluded. Cost is the historical listed figure for two; currency is unverified.')
+DISCLOSURE = 'Based on historical restaurant data. Current details and prices may vary.'
 
 
 class InvalidSelection(ValueError):
@@ -54,7 +53,7 @@ def recommend(catalog, data):
     return dict(status='success', code='OK' if restaurants else 'NO_MATCHES', restaurants=restaurants,
                 total_matches=len(matches), selection=dict(locality=locality, cuisine=cuisine, min_rating=minimum),
                 method='observed_rating', data_version='restaurants_v1', historical_data=True,
-                disclosure=DISCLOSURE, cost_units='source units; currency unverified')
+                disclosure=DISCLOSURE, cost_units='INR')
 
 
 def options(catalog, locality=None):

@@ -40,6 +40,8 @@ flowchart LR
 
 ## Metric and eligibility rules
 
+The owner confirms all canonical cost amounts are **Indian Rupees (INR)**. The API returns numeric costs unchanged with `cost_units: "INR"`; the browser applies Indian currency grouping, for example ₹1,500. There is no conversion, division, price filter or price ordering. The sole general website price notice is: "Based on historical restaurant data. Current details and prices may vary."
+
 - Recorded ratings must be finite, within the accepted range and agree across a candidate's observations. Missing/invalid/conflicting ratings are excluded, including with Any rating.
 - Cuisine token sets must agree after the accepted normalization. Matching one cuisine checks membership in that set, not a substring of the whole comma-separated string.
 - A usable cost is positive, finite and agreeing. Otherwise display it as unavailable; do not average conflicting costs, filter by price or rank on price.
