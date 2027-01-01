@@ -42,7 +42,7 @@ def main():
         'from pathlib import Path as _Path\n'
         f'_Path({str(reference_path)!r}).write_text(json.dumps(reference, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf8")\n'
         '_runtime = {"python": _sys.version, "prefix": _sys.prefix, "executable": _sys.executable, '
-        '"versions": {n: _metadata.version(n) for n in ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib", "seaborn", "nbclient", "nbformat", "ipykernel"]}, '
+        '"versions": {n: _metadata.version(n) for n in ["numpy", "pandas", "matplotlib", "seaborn", "nbclient", "nbformat", "ipykernel"]}, '
         '"module_paths": {"numpy": np.__file__, "pandas": pd.__file__, "matplotlib": matplotlib.__file__, "seaborn": sns.__file__}}\n'
         f'_Path({str(execution_path)!r}).write_text(json.dumps(_runtime, indent=2), encoding="utf8")\n'
     )

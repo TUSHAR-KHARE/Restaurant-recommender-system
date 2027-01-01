@@ -1,5 +1,5 @@
 """Clearly isolated synthetic edge fixtures; never used by the application or final derivative."""
-import csv,io,json,sys,tempfile,unittest,copy,hashlib,random
+import csv,io,json,sys,tempfile,unittest,copy,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode=True

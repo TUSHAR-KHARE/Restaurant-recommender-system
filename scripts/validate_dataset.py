@@ -6,9 +6,8 @@ import csv
 import hashlib
 import io
 import json
-import sys
 import unicodedata
-from collections import Counter, defaultdict
+from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 

@@ -23,7 +23,7 @@ except CatalogUnavailable as exc:
 
 def error_response(code, message, http_status, **context):
     return jsonify(status='error', code=code, error=message, message=message,
-                   restaurants=[], model_used=False, **context), http_status
+                   restaurants=[], **context), http_status
 
 
 def canonical_error(code, message, http_status):
@@ -118,7 +118,7 @@ def canonical_health():
     return jsonify(status='healthy' if ready else 'unavailable',
                    code='READY' if ready else 'SERVICE_UNAVAILABLE', live=True,
                    dataset_available=ready, recommendation_ready=ready,
-                   method='observed_rating', model_required=False), (200 if ready else 503)
+                   method='observed_rating'), (200 if ready else 503)
 
 
 @app.errorhandler(HTTPException)

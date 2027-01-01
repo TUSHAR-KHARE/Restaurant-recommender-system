@@ -1,4 +1,4 @@
-"""Deterministic historical recommendations; no model or budget dependency."""
+"""Rule-based historical restaurant filtering and ordering."""
 import math
 
 DISCLOSURE = ('Historical recorded data; availability and physical restaurant identity are unverified. '

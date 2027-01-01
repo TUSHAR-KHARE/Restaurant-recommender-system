@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the local Flask app without installing packages or training models."""
+"""Start the local Flask app using the configured serving environment."""
 import sys
 
 sys.dont_write_bytecode = True

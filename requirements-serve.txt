@@ -1,4 +1,4 @@
-# Minimal serving environment verified on Python 3.12; no ML/EDA dependencies.
+# Minimal Flask serving environment verified on Python 3.12.
 blinker==1.9.0
 click==8.5.1
 Flask==3.1.0

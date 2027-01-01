@@ -2,79 +2,80 @@
 
 A Data Analyst portfolio project connecting data cleaning, exploratory analysis and interactive reporting with an explainable restaurant discovery application.
 
-[Live application](https://restaurant-recommender-system.vercel.app/) · [Analytical notebook](publication/Restaurant-recommendation-system-indore.public.ipynb) · [Recommendation methodology](docs/RECOMMENDATION-METHODOLOGY.md) · [Reproduction guide](docs/REPRODUCTION.md)
+[Live application](https://restaurant-recommender-system.vercel.app/) · [Python notebook](publication/Restaurant-recommendation-system-indore.public.ipynb) · [File guide and workflow](docs/RECOMMENDATION-METHODOLOGY.md) · [Reproduction instructions](docs/REPRODUCTION.md)
 
-**Release:** the application uses the accepted historical canonical restaurant dataset, with no synthetic preview records. The owner has confirmed rights-holder permission for this educational, non-commercial portfolio, including public hosting, API display and GitHub redistribution.
+The website uses the cleaned, validated historical restaurant dataset, with no synthetic preview records. Choose a locality, one cuisine and an optional minimum rating to see up to three matching restaurants.
 
 ## Project overview
 
-The work covers repeated listings, missing and conflicting attributes, provisional restaurant identities and overlapping cuisines. Python preparation preserves source lineage and validates the accepted data. EDA examines locality/cuisine coverage, recorded ratings, listed prices, their association and transparent shortlists. Independent Power BI and PowerPoint deliverables carry the methodology into reporting.
+The analytical work addresses repeated listings, missing and conflicting attributes, provisional restaurant identities and overlapping cuisines. Preparation preserves source lineage; EDA examines locality/cuisine coverage, recorded ratings, listed prices, their association and transparent shortlists. Separate Power BI and PowerPoint deliverables carry the methodology into reporting.
 
-The website supports searchable locality and cuisine choices, an optional minimum rating and up to three recommendations. Results use observed ratings rather than an unverified prediction score.
+Historical listings do not establish current availability, verified physical identity, demand or causal relationships.
+
+## Recommendation rules
+
+1. Match the selected locality and one individual cuisine exactly.
+2. Exclude candidates with unresolved ratings or cuisines; apply an inclusive minimum rating when selected.
+3. Sort recorded rating descending, then full candidate ID ascending.
+4. Return at most three unique candidates and distinguish the displayed count from all eligible matches.
+
+Cost is display-only. Empty results remain empty; the service does not broaden filters or invent filler records. All displayed ratings are historical recorded values. See the [complete workflow and file guide](docs/RECOMMENDATION-METHODOLOGY.md).
 
 ## Technology stack
 
 | Area | Tools |
 | --- | --- |
 | Preparation and EDA | Python, pandas, NumPy, Matplotlib, seaborn, Jupyter |
-| Offline model evaluation | scikit-learn; separate from serving |
 | Reporting | Power BI, Power Query, DAX, editable PowerPoint |
 | Application | Flask, HTML, CSS, JavaScript, Formspree |
 | Delivery | Git, GitHub, existing Vercel project |
 
 ## Analytical deliverables
 
-| Deliverable | Portfolio availability |
+| Deliverable | Available in the public repository |
 | --- | --- |
-| Ten-question Python EDA | [Editable notebook](publication/Restaurant-recommendation-system-indore.public.ipynb) with code, questions and limitations; uncleared results withheld |
-| Data preparation and validation | [Preparation](scripts/prepare_dataset.py), [validation](scripts/validate_dataset.py) and [portable checks](scripts/tests/test_dataset.py) |
-| Analytical reproduction | [Pinned environment](requirements-analysis.txt), [notebook runner](scripts/run_eda.py) and [instructions](docs/REPRODUCTION.md) |
-| Recommendation and offline ML | [Serving methodology](docs/RECOMMENDATION-METHODOLOGY.md), [offline methodology](docs/OFFLINE-KNN-METHODOLOGY.md) and [evaluation script](scripts/evaluate_knn.py) |
-| Full notebook, Power BI and PowerPoint | Complete local deliverables preserved; record-bearing outputs and editable native files withheld from this publication proposal |
+| Ten-question Python EDA | [Editable output-free notebook](publication/Restaurant-recommendation-system-indore.public.ipynb): code, questions, methodology and limitations |
+| Preparation and validation | [Preparation](scripts/prepare_dataset.py), [independent validation](scripts/validate_dataset.py) and [fixture tests](scripts/tests/test_dataset.py) |
+| Reproduction | [Pinned analytical environment](requirements-analysis.txt), [notebook runner](scripts/run_eda.py) and [input requirements](docs/REPRODUCTION.md) |
+| Recommendation rules | [Live workflow and file guide](docs/RECOMMENDATION-METHODOLOGY.md) |
+| Full findings, Power BI and PowerPoint | Preserved locally; complete outputs and editable native files are outside the public publication scope |
 
-Historical listings do not establish current availability, verified physical identity, demand or causal relationships. Aggregated results and screenshots are not assumed to have automatic redistribution permission.
-
-## Recommendation methodology
-
-1. Match the selected locality and individual cuisine exactly.
-2. Exclude candidates with unresolved ratings or cuisines; apply an inclusive minimum recorded rating when requested.
-3. Sort by recorded rating descending, then accepted candidate ID ascending.
-4. Display at most three unique candidates and distinguish displayed results from total eligible matches.
-
-Price is displayed when usable and never filters or ranks. Offline rating-prediction evaluation is separate and does not establish recommendation relevance. Analytical ranking retains cutoff ties independently of the website's three-result limit.
+The analytical top-ten report includes genuine cutoff ties. That reporting policy is separate from the website's three-result limit. Published records do not automatically clear all original inputs, analytical outputs or native deliverables for redistribution.
 
 ## Application screenshot
 
 ![Restaurant discovery interface with generated artwork and an empty selection form](docs/screenshots/home.png)
 
-Existing genuine local desktop capture showing the approved interface and owner-confirmed generated artwork. No restaurant results or analytical metrics are shown. It predates the final image optimization and is not evidence that the live site uses canonical data. Data-bearing results/dashboard screenshots remain withheld.
+A genuine local desktop capture of the approved interface and owner-confirmed generated artwork, before final image optimization. It contains no restaurant results or analytical metrics and is not a new production-verification screenshot. Data-bearing screenshots remain local.
 
 ## Run locally
 
-Use Python 3.12 and authorized local inputs:
+Use Python 3.12. Preserve the dataset's exact line endings when cloning:
 
 ```powershell
+git clone --config core.autocrlf=false https://github.com/TUSHAR-KHARE/Restaurant-recommender-system.git
+cd Restaurant-recommender-system
 py -3.12 -m venv .venv-local
 .\.venv-local\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv-local\Scripts\python.exe -B start_server.py
 ```
 
-Open **http://127.0.0.1:5000**. Flask is required; **VS Code Go Live / Live Server is unsupported**. Root requirements contain only the seven serving pins. The separate analytical environment has its own lock and is not installed in production.
+Open **http://127.0.0.1:5000**. Flask is required; **VS Code Go Live / Live Server is unsupported** because it does not run the APIs. Serving installs seven pinned packages. Analysis has a separate environment and is not installed in production. Node/npm is optional for copying the CSS source to its served file.
 
-Recommendations use `data/processed/restaurants_v1.csv`, included unchanged and checked against the loader's accepted integrity fingerprint. The application exposes results through its APIs and does not provide a public CSV download route. See [required inputs and analytical execution](docs/REPRODUCTION.md); no temporary audit directory is needed.
+The application reads `data/processed/restaurants_v1.csv` and checks its accepted integrity fingerprint. Do not edit or reformat that file to make a failed check pass. Records are displayed through the API; the application does not expose a direct CSV download route. See [analytical setup and required private inputs](docs/REPRODUCTION.md).
 
-## Repository and publication notes
+## Repository and publication boundary
 
-Application code, four generated production image assets, the accepted canonical runtime CSV, the output-free notebook, methodology and reproducibility sources are included. Original source inputs, lineage/conflict metadata, complete output-bearing analysis, native dashboards/decks, audits, backups, recovery files, environments, caches and private configuration remain outside the proposed publication. The project-specific permission below covers the modified runtime dataset and its public application display. Full analytical outputs and native deliverables remain withheld under the separate publication boundary. No unrestricted downstream dataset license is asserted.
+The repository contains application code, four generated image assets, the canonical runtime CSV, the output-free notebook, methodology and reproduction sources. Original inputs, private lineage/conflict metadata, complete output-bearing analysis, native dashboards/decks, audits, backups, environments, caches and private configuration remain local. Ignoring these files does not erase older Git history.
 
-Main pushes automatically trigger production deployment through the existing Vercel project. The canonical data upload/function-bundle configuration is retained so recommendations remain functional. The existing project/domain and Git history are retained. No project-wide dataset or source license is invented; vendor notices remain in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Main pushes automatically trigger production deployment through the existing Vercel project. The existing source/data access controls, permanent domain and contributor history are retained. Review changes before pushing. Vendor notices remain in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Dataset acknowledgment and permission
 
-The original project notebook identifies its input as the Kaggle `restaurant-recommendation-system-indore` dataset (dataset ID **6930492**, source/version ID **11115312**), containing historical Zomato restaurant listings for Indore. The original collector/uploader has not been independently verified. We acknowledge that original dataset source and the project contributors who prepared this analysis.
+The original notebook records the Kaggle input `restaurant-recommendation-system-indore` (dataset ID **6930492**, source/version ID **11115312**), described in the project as historical Zomato restaurant listings for Indore. We acknowledge that recorded source and the contributors who prepared the project. The original collector/uploader has not been independently verified; this reference does not establish an independently verified source license.
 
-The project owner confirms obtaining rights-holder permission to host the modified dataset publicly, display it through an API and redistribute it on GitHub for this **educational, non-commercial portfolio**. The owner confirms that no additional attribution requirements or restrictions were imposed. This records the owner-reported project permission and does not assert a blanket reuse license for third parties.
+**Permission basis: owner confirmation.** The owner reports obtaining rights-holder permission for public hosting, API display and GitHub redistribution of the modified dataset for this **educational, non-commercial portfolio**, with no additional attribution requirements or restrictions. The rights-holder correspondence/license has not been independently reviewed. This is project-specific owner-reported permission, not an independently verified license or an unrestricted reuse grant for third parties.
 
 ## Contributors
 
-Original team credits: **Anup Moyal, Govind Kumar, Sourabh Kumar, Tushar Khare and Nishit Kumar**. Existing acknowledgements and links remain in [Meet the Team](meetourteam.html). The owner confirmed permission to publish the reviewed collaborative source; this does not grant rights to third-party data or derivatives.
+Original team credits: **Anup Moyal, Govind Kumar, Sourabh Kumar, Tushar Khare and Nishit Kumar**. Existing acknowledgments and links remain in [Meet the Team](meetourteam.html). The owner confirmed permission to publish the reviewed collaborative source; that confirmation is separate from dataset permissions.
